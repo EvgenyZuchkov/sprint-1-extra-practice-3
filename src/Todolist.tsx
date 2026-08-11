@@ -1,5 +1,6 @@
-import {ChangeEvent, KeyboardEvent, useRef, useState} from 'react';
+import {KeyboardEvent, useRef} from 'react';
 import {FilterValuesType} from './App';
+import * as React from "react";
 
 type TaskType = {
   id: string
@@ -13,19 +14,24 @@ type PropsType = {
   removeTask: (taskId: string) => void
   changeFilter: (value: FilterValuesType) => void
   addTask: (title: string) => void
+  children: React.ReactNode
 }
 
 export const Todolist = (props: PropsType)=> {
-  let [title, setTitle] = useState("")
+  // let [title, setTitle] = useState("")
+  let inputRef = useRef<HTMLInputElement>(null);
 
   const addTask = () => {
-    props.addTask(title);
-    setTitle("");
+    if (inputRef.current) {
+      props.addTask(inputRef.current.value);
+      inputRef.current.value = "";
+    }
+
   }
 
-  const onChangeHandler = (e: ChangeEvent<HTMLInputElement>) => {
-    setTitle(e.currentTarget.value)
-  }
+  // const onChangeHandler = (e: ChangeEvent<HTMLInputElement>) => {
+  //   setTitle(e.currentTarget.value)
+  // }
 
 
   const onKeyPressHandler = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -41,8 +47,8 @@ export const Todolist = (props: PropsType)=> {
   return <div>
     <h3>{props.title}</h3>
     <div>
-      <input value={title}
-             onChange={onChangeHandler}
+      <input ref={inputRef}
+             // onChange={onChangeHandler}
              onKeyPress={onKeyPressHandler}
       />
       <button onClick={addTask}>+</button>
@@ -66,5 +72,6 @@ export const Todolist = (props: PropsType)=> {
       <button onClick={onActiveClickHandler}>Active</button>
       <button onClick={onCompletedClickHandler}>Completed</button>
     </div>
+    {props.children}
   </div>
 }
